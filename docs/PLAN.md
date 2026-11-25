@@ -48,14 +48,14 @@ This is the hardest part of the business, so we plan it in stages:
 1. **Beta:** our team enters 30–50 clubs and the next 4 weekends by hand from public listings.
 2. **Promoter portal:** a free self-service tool where clubs and promoters post line-ups, prices and dress codes. In return they get free promotion and follower notifications.
 3. **Crowd reports:** users report door outcomes, queue length and prices. Rewards (badges, early ticket access) encourage reporting. Reports expire after 6 hours.
-4. **Partnerships:** ticketing APIs (Eventbrite public API; Shotgun and DICE through partner deals) for events and ticket links.
+4. **Partnerships:** ticketing and listing partners (Shotgun, DICE, Resident Advisor) through partner or affiliate deals for events and ticket links. Public event APIs are limited: Eventbrite, for example, only lets you read events you organise yourself.
 
 We **won't** copy Resident Advisor's data automatically. It breaks their terms and makes us dependent on a competitor.
 
 ## 7. Risks and how we handle them
 | Risk | Mitigation |
 |---|---|
-| Clubs dislike door data | Show reports, not judgements; let clubs post their own door policy; never rank clubs by rejection rate |
+| Clubs dislike door data | Door level is the club's own stated policy (or our curated estimate until they claim their page), shown next to raw crowd reports; never rank clubs by rejection rate |
 | Door reports reflect bias (age, looks, origin) | No personal data in reports, no "type of person who gets in" features |
 | Fake or spam reports | Location check near the club, rate limits, trust score per user |
 | Sensitive data (sexual orientation via queer favourites) | Favourites stored on the phone by default; explicit consent before syncing; GDPR "special category" handling before launch |
@@ -77,19 +77,19 @@ No selling of personal data, ever. Trust is the product.
 | 1–2 | Interview 20 target users; refine questionnaire and screens |
 | 2–4 | Real back end (Supabase): accounts, events, reports; data for 30–50 clubs |
 | 4–6 | Promoter portal v1; real push notifications; reports with location check |
-| 6–8 | Closed beta: 50–100 Berlin nightlife regulars; installable web app + TestFlight |
-| 8–10 | Measure, fix, prepare App Store / Google Play submission |
+| 6–8 | Closed beta: 50–100 Berlin nightlife regulars on the installable web app |
+| 8–10 | Measure and fix; decide whether to wrap it as a native app (e.g. React Native/Expo) for App Store / Google Play |
 
 **Beta success metrics:** 40%+ of testers use it on two weekends in a row; 1+ door report per club per weekend night; at least 5 promoters posting their own events.
 
 ## 10. Services and APIs needed
 | Need | Service | Cost (approx.) |
 |---|---|---|
-| Map and tiles | Mapbox, or MapLibre + OpenStreetMap | Free tier / free |
+| Map and tiles | Mapbox, or MapLibre with OpenStreetMap data from a tile host (MapTiler, Stadia, Protomaps). OSM's own tile servers aren't for production apps | Free tiers to start |
 | User location | Phone's built-in GPS | Free |
 | Database, accounts, back end | Supabase (or Firebase) | Free tier, then ~25 $/month |
-| Push notifications | Firebase Cloud Messaging / Apple push (via Expo) | Free |
-| Events and tickets | Eventbrite API; Shotgun / DICE partner deals | Free / revenue share |
+| Push notifications | Web Push for the installable web app; Firebase Cloud Messaging / Apple push once we ship native apps | Free |
+| Events and tickets | Promoter portal (our own) plus Shotgun / DICE / RA partner deals | Free / revenue share |
 | Venue details (optional) | Google Places API | Pay per use |
 | Music previews (optional) | SoundCloud / Spotify API | Free |
 | Analytics | PostHog or Plausible (GDPR-friendly) | Free tier |

@@ -27,7 +27,7 @@ export const CLUBS = [
     id: 'berghain', name: 'Berghain', district: 'Friedrichshain', lat: 52.5111, lng: 13.4430,
     scene: 'queer-friendly', genres: ['Techno'], dressCode: 'Dark, relaxed, no costumes. No photos inside.',
     door: 5, crowdAge: [26, 35], prices: { entry: 25, beer: 5, longdrink: 10, table: null },
-    tonight: { title: 'Klubnacht', djs: ['Mara Kessler', 'D.V.N.', 'Ilja Brandt'], promoterId: 'tiefgang', start: '23:59', ticketUrl: null },
+    tonight: { title: 'Nachtschicht', djs: ['Mara Kessler', 'D.V.N.', 'Ilja Brandt'], promoterId: 'tiefgang', start: '23:59', ticketUrl: null },
     reports: [r('out', 90, 8), r('in', 120, 25), r('out', 100, 40), r('out', 80, 55), r('in', 110, 70), r('out', 95, 95)]
   },
   {
@@ -146,7 +146,7 @@ export const CLUBS = [
     id: 'so36', name: 'SO36', district: 'Kreuzberg', lat: 52.5003, lng: 13.4222,
     scene: 'queer-friendly', genres: ['Punk & rock', 'Disco', 'Pop'], dressCode: 'None.',
     door: 1, crowdAge: [22, 32], prices: { entry: 10, beer: 3.5, longdrink: 7, table: null },
-    tonight: { title: 'Gayhane Nights', djs: ['Deniz Ay', 'Kemal Glitter'], promoterId: 'queerpulse', start: '22:00', ticketUrl: RA },
+    tonight: { title: 'Glitter Punk Disco', djs: ['Deniz Ay', 'Kemal Glitter'], promoterId: 'queerpulse', start: '22:00', ticketUrl: RA },
     reports: [r('in', 10, 30)]
   },
   {

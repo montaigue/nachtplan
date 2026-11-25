@@ -1,10 +1,17 @@
 // Live map with Leaflet (loaded as a global `L` from cdnjs in index.html) and OpenStreetMap tiles.
-import { distanceKm } from './logic.js';
+import { distanceKm, locationErrorMessage } from './logic.js';
 
 const SCENE_COLOR = { 'queer-led': '#ff7ac8', 'queer-friendly': '#b49bff', 'mixed': '#6fc3ff' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 let watchId = null;
+let current = null;
+
+/** Stop location tracking and remove the map. Called by the router when leaving the map. */
+export function stopMap() {
+  if (watchId != null) { navigator.geolocation?.clearWatch(watchId); watchId = null; }
+  if (current) { current.remove(); current = null; }
+}
 
 /**
  * renderMap(el, clubs, { focusId, locateButton, note })
@@ -12,10 +19,10 @@ let watchId = null;
  */
 export function renderMap(el, clubs, { focusId = null, locateButton = null, note = null } = {}) {
   if (typeof L === 'undefined') throw new Error('Leaflet not loaded');
-  if (watchId != null) { navigator.geolocation?.clearWatch(watchId); watchId = null; }
-
+  stopMap();
   const map = L.map(el, { zoomControl: true }).setView([52.507, 13.42], 12);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  current = map;
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
   }).addTo(map);
@@ -45,6 +52,7 @@ export function renderMap(el, clubs, { focusId = null, locateButton = null, note
   if (locateButton) {
     locateButton.onclick = () => {
       if (!('geolocation' in navigator)) { if (note) note.textContent = 'Location off: your browser doesn\'t support it.'; return; }
+      if (watchId != null) return; // already tracking
       if (note) note.textContent = 'Finding you…';
       let meMarker = null, first = true;
       watchId = navigator.geolocation.watchPosition(pos => {
@@ -55,8 +63,10 @@ export function renderMap(el, clubs, { focusId = null, locateButton = null, note
         const nearest = clubs.map(c => ({ c, d: distanceKm(me.lat, me.lng, c.lat, c.lng) })).sort((a, b) => a.d - b.d)[0];
         if (note) note.textContent = `Nearest: ${nearest.c.name}, ${nearest.d.toFixed(1)} km away`;
         if (first) { map.setView([me.lat, me.lng], 14); first = false; }
-      }, () => {
-        if (note) note.textContent = 'Location off. Allow location access to see where you are. All clubs are still shown.';
+      }, err => {
+        const msg = locationErrorMessage(err?.code, me != null);
+        if (msg && note) note.textContent = msg;
+        if (err?.code === 1) { navigator.geolocation.clearWatch(watchId); watchId = null; }
       }, { enableHighAccuracy: true, maximumAge: 30000, timeout: 15000 });
     };
   }

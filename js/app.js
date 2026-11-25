@@ -380,6 +380,7 @@ function renderClub(id) {
 }
 
 /* ---------- Map ---------- */
+let mapModule = null;
 function renderMapView(focusId) {
   view.innerHTML = `
     <section style="display:flex;flex-direction:column;gap:6px">
@@ -393,12 +394,17 @@ function renderMapView(focusId) {
     <div class="legend"><span class="ql">Queer-led</span><span class="qf">Queer-friendly</span><span class="mx">Mixed</span></div>
     <div class="map-wrap"><div id="map"></div></div>`;
   import('./map.js')
-    .then(m => m.renderMap(document.getElementById('map'), CLUBS, {
+    .then(m => {
+      mapModule = m;
+      const el = document.getElementById('map');
+      if (!el) return; // user already left the map
+      m.renderMap(el, CLUBS, {
       focusId,
       locateButton: document.getElementById('locate'),
       note: document.getElementById('map-note')
-    }))
-    .catch(() => { document.getElementById('map').innerHTML = '<div class="empty"><p>Map couldn\'t load, check your connection.</p></div>'; });
+      });
+    })
+    .catch(() => { const el = document.getElementById('map'); if (el) el.innerHTML = '<div class="empty"><p>Map couldn\'t load, check your connection.</p></div>'; });
 }
 
 /* ---------- Favourites ---------- */
@@ -490,6 +496,8 @@ function route() {
   tabbar.querySelectorAll('a').forEach(a => {
     if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
+
+  if (name !== 'map') mapModule?.stopMap();
 
   switch (name) {
     case 'welcome': renderWelcome(); break;

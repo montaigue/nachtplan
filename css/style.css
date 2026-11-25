@@ -148,7 +148,7 @@ input[type="text"], input[type="email"], input[type="number"] { background: var(
 .step-nav .btn { flex: 1; }
 
 /* map */
-.map-wrap { position: relative; height: calc(100vh - 210px); min-height: 360px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); }
+.map-wrap { position: relative; isolation: isolate; height: calc(100dvh - var(--tabbar-h) - env(safe-area-inset-bottom, 0px) - 300px); min-height: 320px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); }
 #map { position: absolute; inset: 0; background: var(--surface); }
 .map-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .map-note { font-size: 0.85rem; color: var(--muted); }

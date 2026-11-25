@@ -75,3 +75,9 @@ export function mergeReports(clubReports = [], myReports = [], now = Date.now())
     .sort((a, b) => a.minutesAgo - b.minutesAgo);
   return [...mine, ...clubReports];
 }
+
+/** Message for a geolocation error. code 1 = permission denied. Returns null when a good fix already exists. */
+export function locationErrorMessage(code, hasFix) {
+  if (code === 1) return 'Location off. Allow location access to see where you are. All clubs are still shown.';
+  return hasFix ? null : "Couldn't find you right now. All clubs are still shown.";
+}
