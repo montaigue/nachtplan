@@ -1,0 +1,53 @@
+// Pure functions: no DOM, no storage. Tested in tests/logic.test.js.
+
+/** Summarise door crowd reports. Nulls (not zeros) when there are no reports. */
+export function doorSummary(reports = []) {
+  const count = reports.length;
+  if (!count) return { count: 0, inRate: null, avgQueue: null, latestMinutesAgo: null };
+  const ins = reports.filter(x => x.outcome === 'in').length;
+  const avgQueue = Math.round(reports.reduce((s, x) => s + (x.queueMin || 0), 0) / count);
+  const latestMinutesAgo = Math.min(...reports.map(x => x.minutesAgo));
+  return { count, inRate: ins / count, avgQueue, latestMinutesAgo };
+}
+
+// How well a club's scene fits a preferred scene (0..1).
+const SCENE_FIT = {
+  'queer-led': { 'queer-led': 1, 'queer-friendly': 0.6, 'mixed': 0.2 },
+  'queer-friendly': { 'queer-led': 0.8, 'queer-friendly': 1, 'mixed': 0.4 },
+  'mixed': { 'queer-led': 0.3, 'queer-friendly': 0.7, 'mixed': 1 }
+};
+const BUDGET_MAX_ENTRY = { low: 12, mid: 20, high: Infinity };
+
+/**
+ * Score 0-100. Weights: genre 40, age 20, scene 20, budget 10, door 10.
+ * prefs = { ageRange:[min,max], genres:[], scene:'queer-led'|'queer-friendly'|'mixed'|'any', budget:'low'|'mid'|'high', strictDoorOk:boolean }
+ */
+export function scoreClub(prefs, club) {
+  const genres = prefs.genres || [];
+  const overlap = club.genres.filter(g => genres.includes(g)).length;
+  const genre = genres.length === 0 ? 0.5 : overlap === 0 ? 0 : 0.6 + 0.4 * (overlap / club.genres.length);
+
+  const [pMin, pMax] = prefs.ageRange || [18, 99];
+  const [cMin, cMax] = club.crowdAge;
+  const ageOverlap = Math.max(0, Math.min(pMax, cMax) - Math.max(pMin, cMin));
+  const age = ageOverlap / (cMax - cMin);
+
+  const scene = !prefs.scene || prefs.scene === 'any' ? 1 : SCENE_FIT[prefs.scene][club.scene];
+  const budget = club.prices.entry <= (BUDGET_MAX_ENTRY[prefs.budget] ?? Infinity) ? 1 : 0.3;
+  const door = prefs.strictDoorOk ? 1 : (5 - club.door) / 4;
+
+  return Math.round(40 * genre + 20 * age + 20 * scene + 10 * budget + 10 * door);
+}
+
+/** Clubs sorted by score, highest first. Each returned club gets a `score`. Never drops clubs. */
+export function recommend(prefs, clubs) {
+  return clubs.map(c => ({ ...c, score: scoreClub(prefs, c) })).sort((a, b) => b.score - a.score);
+}
+
+/** Great-circle distance in km. */
+export function distanceKm(lat1, lng1, lat2, lng2) {
+  const R = 6371, rad = d => (d * Math.PI) / 180;
+  const dLat = rad(lat2 - lat1), dLng = rad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
