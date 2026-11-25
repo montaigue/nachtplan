@@ -53,3 +53,27 @@ test('every sample club has valid scene, crowd age span of 7-10 years and door 1
     assert.ok(ids.has(c.tonight.promoterId), `${c.id} promoter`);
   }
 });
+
+import { matchReasons, mergeReports } from '../js/logic.js';
+
+test('matchReasons names the shared genre, the scene and the age fit', () => {
+  const club = { genres: ['Techno', 'House'], scene: 'queer-led', crowdAge: [24, 32], prices: { entry: 15 }, door: 2 };
+  const prefs = { ageRange: [25, 30], genres: ['Techno'], scene: 'queer-led', budget: 'mid', strictDoorOk: true };
+  assert.deepEqual(matchReasons(prefs, club), ['Techno', 'Queer-led', 'Your age group', 'In budget']);
+});
+
+test('mergeReports turns your own timestamped reports into minutes ago and puts them first', () => {
+  const now = Date.UTC(2026, 10, 28, 23, 0);
+  const mine = [{ outcome: 'in', queueMin: 20, ts: now - 5 * 60000 }];
+  const merged = mergeReports([{ outcome: 'out', queueMin: 40, minutesAgo: 30 }], mine, now);
+  assert.deepEqual(merged, [
+    { outcome: 'in', queueMin: 20, minutesAgo: 5, mine: true },
+    { outcome: 'out', queueMin: 40, minutesAgo: 30 }
+  ]);
+});
+
+test('mergeReports ignores your reports older than 6 hours', () => {
+  const now = Date.UTC(2026, 10, 28, 23, 0);
+  const merged = mergeReports([], [{ outcome: 'in', queueMin: 5, ts: now - 7 * 3600000 }], now);
+  assert.equal(merged.length, 0);
+});

@@ -51,3 +51,27 @@ export function distanceKm(lat1, lng1, lat2, lng2) {
   const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(a));
 }
+
+const SCENE_LABEL = { 'queer-led': 'Queer-led', 'queer-friendly': 'Queer-friendly', 'mixed': 'Mixed crowd' };
+
+/** Short reasons why a club matches, for the "For you" cards. */
+export function matchReasons(prefs, club) {
+  const out = club.genres.filter(g => (prefs.genres || []).includes(g));
+  if (prefs.scene && prefs.scene !== 'any' && (SCENE_FIT[prefs.scene]?.[club.scene] ?? 0) >= 0.7) out.push(SCENE_LABEL[club.scene]);
+  const [pMin, pMax] = prefs.ageRange || [18, 99];
+  if (Math.min(pMax, club.crowdAge[1]) - Math.max(pMin, club.crowdAge[0]) >= 3) out.push('Your age group');
+  if (club.prices.entry <= (BUDGET_MAX_ENTRY[prefs.budget] ?? Infinity)) out.push('In budget');
+  if (!prefs.strictDoorOk && club.door <= 2) out.push('Easy door');
+  return out;
+}
+
+const SIX_HOURS = 6 * 3600000;
+
+/** Your own reports (with `ts`) first, as minutesAgo, then the club's sample reports. */
+export function mergeReports(clubReports = [], myReports = [], now = Date.now()) {
+  const mine = myReports
+    .filter(x => now - x.ts <= SIX_HOURS)
+    .map(x => ({ outcome: x.outcome, queueMin: x.queueMin, minutesAgo: Math.round((now - x.ts) / 60000), mine: true }))
+    .sort((a, b) => a.minutesAgo - b.minutesAgo);
+  return [...mine, ...clubReports];
+}
