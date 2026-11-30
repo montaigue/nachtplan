@@ -1,7 +1,8 @@
 // Nachtplan prototype: screens and routing.
 // Routes: #welcome #onboarding #foryou #tonight #map #map-<clubId> #club-<clubId> #favs #profile
-import { CLUBS, PROMOTERS, GENRES } from './data.js';
-import { recommend, doorSummary, matchReasons, mergeReports, isOptionalEmailValid, minutesAgoLabel, backLinkFor } from './logic.js';
+import { CLUBS, PROMOTERS, GENRES, LINEUPS_CHECKED } from './data.js';
+import { recommend, doorSummary, matchReasons, mergeReports, isOptionalEmailValid, minutesAgoLabel, backLinkFor,
+  berlinToday, upcomingEvents, nextEvent, dayLabel, actsOf, b2bParts, spotifySearchUrl } from './logic.js';
 import { store } from './store.js';
 
 const view = document.getElementById('view');
@@ -25,6 +26,39 @@ const reportsFor = club => mergeReports(club.reports, myReportsFor(club.id));
 
 const doorMeter = lvl => `<span class="door lvl-${lvl}" aria-label="Door ${lvl} of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= lvl ? 'on' : ''}"></i>`).join('')}</span>`;
 const sceneTag = s => `<span class="tag scene ${s}">${SCENE_WORD[s]}</span>`;
+
+/* ---------- events and line-ups (real, from club websites) ---------- */
+const CHECKED_LABEL = dayLabel(LINEUPS_CHECKED, '') ; // e.g. "Mon 30 Nov"
+const startLabel = e => (e.start ? `from ${e.start}` : 'time on the club site');
+const sortByNextEvent = (clubs, today) => [...clubs].sort((a, b) =>
+  (nextEvent(a, today)?.date || '9999').localeCompare(nextEvent(b, today)?.date || '9999'));
+
+/** One act; each artist in a "b2b" pair links to a Spotify search unless the event says no. */
+function actHtml(act, spotify) {
+  return b2bParts(act).map(name => {
+    const url = spotify ? spotifySearchUrl(name) : null;
+    return url ? `<a class="spotify" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Search ${esc(name)} on Spotify">${esc(name)}</a>` : esc(name);
+  }).join(' b2b ');
+}
+
+function lineupHtml(e) {
+  const spotify = e.spotify !== false;
+  const list = acts => `<ul class="lineup">${acts.map(a => `<li><span>${actHtml(a, spotify)}</span></li>`).join('')}</ul>`;
+  if (e.floors) return e.floors.map(f => `<p class="floor">${esc(f.name)}</p>${list(f.lineup)}`).join('');
+  return e.lineup.length ? list(e.lineup) : '<p class="muted">No separate line-up listed. See the club site.</p>';
+}
+
+function eventBlock(e, today) {
+  return `
+    <div class="event-block">
+      <p class="event-when"><b>${esc(dayLabel(e.date, today))}</b> · ${esc(startLabel(e))}</p>
+      <p style="font-size:1.05rem;font-weight:600">${esc(e.title)}</p>
+      ${lineupHtml(e)}
+      <p class="muted" style="font-size:.8rem">
+        ${e.ticketUrl ? `<a href="${esc(e.ticketUrl)}" target="_blank" rel="noopener">Tickets</a> · ` : ''}<a href="${esc(e.source)}" target="_blank" rel="noopener">Source: club website</a>
+      </p>
+    </div>`;
+}
 
 let toastTimer;
 function toast(title, body) {
@@ -51,17 +85,19 @@ function toggleFav(kind, id) {
 function clubCard(club, { score = null, prefs = null } = {}) {
   const favs = getFavs();
   const reasons = prefs ? matchReasons(prefs, club) : [];
+  const today = berlinToday();
+  const next = nextEvent(club, today);
   return `
   <article class="card club-card">
     <div class="head">
       <div>
         <h3><a href="#club-${club.id}" style="text-decoration:none">${esc(club.name)}</a></h3>
-        <p class="event">${esc(club.tonight.title)} · ${esc(club.district)} · from ${esc(club.tonight.start)}</p>
+        <p class="event">${next ? `<b>${esc(dayLabel(next.date, today))}</b> · ${esc(next.title)} · ${esc(club.district)}` : `${esc(club.district)} · no line-up published this week`}</p>
       </div>
       ${score != null ? `<span class="match" title="How well this matches your answers">${score}% match</span>` : ''}
       <button class="icon-btn" data-fav-club="${club.id}" aria-pressed="${favs.clubs.includes(club.id)}" aria-label="Follow ${esc(club.name)}">♥</button>
     </div>
-    <p class="djs">${club.tonight.djs.map(esc).join(' · ')}</p>
+    ${next && actsOf(next).length ? `<p class="djs">${actsOf(next).slice(0, 4).map(esc).join(' · ')}${actsOf(next).length > 4 ? ' …' : ''}</p>` : ''}
     <div class="tags">${sceneTag(club.scene)}${club.genres.map(g => `<span class="tag">${esc(g)}</span>`).join('')}</div>
     <div class="facts">
       <div class="fact"><div class="k">Entry</div><div class="v mono">${euro(club.prices.entry)}</div></div>
@@ -69,7 +105,7 @@ function clubCard(club, { score = null, prefs = null } = {}) {
       <div class="fact"><div class="k">Crowd</div><div class="v mono">${club.crowdAge[0]}–${club.crowdAge[1]}</div></div>
     </div>
     ${reasons.length ? `<p class="reasons">✓ ${reasons.map(esc).join(' · ')}</p>` : ''}
-    <a class="btn ghost block" href="#club-${club.id}">See tonight</a>
+    <a class="btn ghost block" href="#club-${club.id}">${next ? 'See line-up' : 'See club'}</a>
   </article>`;
 }
 
@@ -94,13 +130,14 @@ function renderWelcome() {
     <h1>Know what tonight will be like before you leave the house.</h1>
     <p class="muted">Every Berlin club in one place: who's playing, how the door is right now, what it costs, the crowd and the vibe.</p>
     <ul>
+      <li>Who's playing this week, straight from each club's own site</li>
       <li>Live door and queue reports from people in line</li>
       <li>Entry, drink and table prices</li>
       <li>Crowd age, dress code, queer-led or mixed</li>
       <li>A map of everything near you</li>
     </ul>
     <a class="btn block" href="#onboarding">Get started</a>
-    <p class="muted" style="font-size:.85rem">Takes about 30 seconds. Student prototype: line-ups, prices and reports are demo data.</p>
+    <p class="muted" style="font-size:.85rem">Takes about 30 seconds. Student prototype: line-ups are real, read from each club's website on ${CHECKED_LABEL}. Prices and door reports are demo data.</p>
   </section>`;
 }
 
@@ -242,30 +279,34 @@ function renderOnboarding() {
 /* ---------- For you ---------- */
 function renderForYou() {
   const prefs = getPrefs();
-  const ranked = recommend(prefs, CLUBS);
+  // Only clubs with something published this week; the line-ups are real, so empty clubs can't be "your night".
+  const today = berlinToday();
+  const ranked = recommend(prefs, CLUBS.filter(c => nextEvent(c, today)));
   const top = ranked.slice(0, 6);
   view.innerHTML = `
     <section style="display:flex;flex-direction:column;gap:6px">
-      <span class="eyebrow">Tonight · Berlin</span>
+      <span class="eyebrow">This week · Berlin</span>
       <h1>Hey ${esc(prefs.name)}, here's your night.</h1>
       <p class="muted">Picked from your answers: ${prefs.genres.map(esc).join(', ')} · ${SCENES.find(s => s.id === prefs.scene)?.label} · ${BUDGETS.find(b => b.id === prefs.budget)?.hint.toLowerCase()}.</p>
     </section>
     <div class="list">${top.map(c => clubCard(c, { score: c.score, prefs })).join('')}</div>
-    <a class="btn ghost block" href="#tonight">See all ${CLUBS.length} clubs tonight</a>`;
+    <a class="btn ghost block" href="#tonight">See all ${CLUBS.length} clubs</a>`;
   wireFavButtons();
 }
 
 /* ---------- Tonight ---------- */
 const filters = { genre: '', scene: '', maxEntry: '' };
 function renderTonight() {
-  const list = CLUBS.filter(c =>
+  const today = berlinToday();
+  const list = sortByNextEvent(CLUBS, today).filter(c =>
     (!filters.genre || c.genres.includes(filters.genre)) &&
     (!filters.scene || c.scene === filters.scene) &&
     (!filters.maxEntry || c.prices.entry <= +filters.maxEntry));
   view.innerHTML = `
     <section style="display:flex;flex-direction:column;gap:6px">
-      <span class="eyebrow">${list.length} of ${CLUBS.length} clubs</span>
+      <span class="eyebrow">${list.length} of ${CLUBS.length} clubs · ${CLUBS.filter(c => nextEvent(c, today)?.date === today).length} open tonight</span>
       <h1>Tonight in Berlin</h1>
+      <p class="muted">Clubs with something on tonight come first, then the rest of the week.</p>
     </section>
     <div class="filters">
       <select id="f-genre" aria-label="Genre"><option value="">All music</option>${GENRES.map(g => `<option ${filters.genre === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>
@@ -315,35 +356,41 @@ function renderClub(id) {
     return;
   }
   const favs = getFavs();
-  const promoter = promoterById(club.tonight.promoterId);
+  const promoter = promoterById(club.promoterId);
   const p = club.prices;
+  const today = berlinToday();
+  const events = upcomingEvents(club, today);
+  const next = events[0];
   const back = backLinkFor(lastTab);
   view.innerHTML = `
     <a href="${back.href}" class="muted" style="text-decoration:none">← ${back.label}</a>
     <section class="detail-head">
-      <span class="eyebrow">${esc(club.district)} · doors ${esc(club.tonight.start)}</span>
+      <span class="eyebrow">${esc(club.district)}${next ? ` · next: ${esc(dayLabel(next.date, today))}` : ''}</span>
       <div class="promoter">
         <div><h1>${esc(club.name)}</h1></div>
         <button class="icon-btn" data-fav-club="${club.id}" aria-pressed="${favs.clubs.includes(club.id)}" aria-label="Follow ${esc(club.name)}">♥</button>
       </div>
-      <p style="font-size:1.1rem;font-weight:600">${esc(club.tonight.title)}</p>
       <div class="tags">${sceneTag(club.scene)}${club.genres.map(g => `<span class="tag">${esc(g)}</span>`).join('')}</div>
     </section>
 
     <div class="row">
-      ${club.tonight.ticketUrl
-        ? `<a class="btn" href="${esc(club.tonight.ticketUrl)}" target="_blank" rel="noopener">Buy ticket · ${euro(p.entry)}</a>`
-        : `<span class="btn ghost" aria-disabled="true">Door only, no presale · ${euro(p.entry)}</span>`}
+      ${next?.ticketUrl
+        ? `<a class="btn" href="${esc(next.ticketUrl)}" target="_blank" rel="noopener">Tickets for ${esc(dayLabel(next.date, today))}</a>`
+        : club.website ? `<a class="btn ghost" href="${esc(club.website)}" target="_blank" rel="noopener">Club website</a>`
+        : `<span class="btn ghost" aria-disabled="true">No presale listed</span>`}
       <a class="btn ghost" href="#map-${club.id}">Show on map</a>
     </div>
 
     ${doorBlock(club)}
 
     <section class="card">
-      <span class="eyebrow">Line-up</span>
-      <ul class="lineup">${club.tonight.djs.map((d, i) => `<li><span>${esc(d)}</span><span class="muted mono">${i === 0 ? 'headliner' : ''}</span></li>`).join('')}</ul>
+      <span class="eyebrow">Line-up this week</span>
+      ${events.length
+        ? `${events.map(e => eventBlock(e, today)).join('')}
+           ${events.some(e => e.spotify !== false && actsOf(e).length) ? '<p class="muted" style="font-size:.8rem">Tap an artist to search them on Spotify.</p>' : ''}`
+        : `<p>No line-up published for this week.</p><p class="muted">${club.website ? `Check <a href="${esc(club.website)}" target="_blank" rel="noopener">the club's website</a> for updates.` : 'We could not reach this club\'s website.'}</p>`}
       ${promoter ? `<div class="promoter">
-        <div><span class="eyebrow">Promoter</span><p><b>${esc(promoter.name)}</b></p><p class="muted" style="font-size:.9rem">${esc(promoter.description)}</p></div>
+        <div><span class="eyebrow">Promoter (demo)</span><p><b>${esc(promoter.name)}</b></p><p class="muted" style="font-size:.9rem">${esc(promoter.description)}</p></div>
         <button class="btn ghost" data-fav-promoter="${promoter.id}" data-label="1" aria-pressed="${favs.promoters.includes(promoter.id)}">${favs.promoters.includes(promoter.id) ? 'Following' : 'Follow'}</button>
       </div>` : ''}
     </section>
@@ -367,7 +414,7 @@ function renderClub(id) {
         <tr><td>Table (min. spend)</td><td>${p.table ? euro(p.table) : 'No tables'}</td></tr>
       </table>
     </section>
-    <p class="muted" style="font-size:.8rem">Demo data: line-up, prices and reports are invented for this prototype.</p>`;
+    <p class="muted" style="font-size:.8rem">Line-ups are real, read from the club's website on ${CHECKED_LABEL}. Prices, door, crowd, promoter and reports are demo data.</p>`;
 
   wireFavButtons();
   let outcome = null;
@@ -443,7 +490,10 @@ function renderFavs() {
   wireFavButtons();
   document.getElementById('simulate').onclick = () => {
     const pool = [...promoters.map(p => ({ name: p.name, what: 'just announced a party for Saturday' })),
-      ...clubs.map(c => ({ name: c.name, what: `added ${c.tonight.djs[0]} to this weekend's line-up` }))];
+      ...clubs.map(c => {
+        const e = nextEvent(c, berlinToday());
+        return { name: c.name, what: e ? `${dayLabel(e.date, berlinToday())}: ${e.title}` : 'posted a new event' };
+      })];
     const n = pool[Math.floor(Math.random() * pool.length)];
     toast(n.name, ` ${n.what}.`);
     try { if ('Notification' in window && Notification.permission === 'granted') new Notification(`Nachtplan · ${n.name}`, { body: n.what }); } catch (e) {}

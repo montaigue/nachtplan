@@ -1,5 +1,5 @@
 // Live map with Leaflet (loaded as a global `L` from cdnjs in index.html) and OpenStreetMap tiles.
-import { distanceKm, locationErrorMessage } from './logic.js';
+import { distanceKm, locationErrorMessage, berlinToday, nextEvent, dayLabel, actsOf } from './logic.js';
 
 const SCENE_COLOR = { 'queer-led': '#ff7ac8', 'queer-friendly': '#b49bff', 'mixed': '#6fc3ff' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -30,7 +30,11 @@ export function renderMap(el, clubs, { focusId = null, locateButton = null, note
   let me = null;
   const popupHtml = c => {
     const dist = me ? ` · <span class="mono">${distanceKm(me.lat, me.lng, c.lat, c.lng).toFixed(1)} km</span>` : '';
-    return `<b>${esc(c.name)}</b><br><span style="color:#98a0c0">${esc(c.tonight.title)}${dist}</span><br>${esc(c.tonight.djs[0])}<br><a href="#club-${c.id}">See tonight →</a>`;
+    const today = berlinToday();
+    const e = nextEvent(c, today);
+    const what = e ? `${dayLabel(e.date, today)}: ${e.title}` : 'No line-up published this week';
+    const first = e ? actsOf(e)[0] : null;
+    return `<b>${esc(c.name)}</b><br><span style="color:#98a0c0">${esc(what)}${dist}</span>${first ? `<br>${esc(first)}` : ''}<br><a href="#club-${c.id}">See club →</a>`;
   };
 
   const markers = {};

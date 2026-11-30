@@ -27,7 +27,7 @@ test('recommend with no preferences still returns every club, sorted by score', 
 
 test('a queer-led techno club ranks above a mixed house club for a queer techno fan', () => {
   const base = { district: 'X', lat: 52.5, lng: 13.4, dressCode: '', door: 3, crowdAge: [24, 32],
-    prices: { entry: 20, beer: 5, longdrink: 10, table: null }, tonight: {}, reports: [] };
+    prices: { entry: 20, beer: 5, longdrink: 10, table: null }, events: [], reports: [] };
   const queerTechno = { ...base, id: 'a', name: 'A', scene: 'queer-led', genres: ['Techno'] };
   const mixedHouse = { ...base, id: 'b', name: 'B', scene: 'mixed', genres: ['House'] };
   const prefs = { ageRange: [25, 30], genres: ['Techno'], scene: 'queer-led', budget: 'mid', strictDoorOk: true };
@@ -50,7 +50,7 @@ test('every sample club has valid scene, crowd age span of 7-10 years and door 1
     assert.ok(span >= 7 && span <= 10, `${c.id} age span ${span}`);
     assert.ok(Number.isInteger(c.door) && c.door >= 1 && c.door <= 5, `${c.id} door`);
     assert.ok(c.genres.every(g => GENRES.includes(g)), `${c.id} genres`);
-    assert.ok(ids.has(c.tonight.promoterId), `${c.id} promoter`);
+    assert.ok(ids.has(c.promoterId), `${c.id} promoter`);
   }
 });
 

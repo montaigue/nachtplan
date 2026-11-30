@@ -4,7 +4,7 @@
 
 A clickable prototype of a Berlin nightlife app, made as a class startup project. It covers line-ups, live door and queue reports, entry, drink and table prices, dress code, crowd age, queer-led or mixed scene, a live map, favourites with notifications, and ticket links.
 
-> ⚠️ **Demo data.** Club names and locations are real (approximate). Line-ups, DJs, promoters, prices and door reports are **invented** for the prototype.
+> ⚠️ **Partly demo data.** Club names, locations (approximate) and **line-ups are real**: each event was read from the club's own website on 30 Nov 2026 and links back to its source. Artist names link to a Spotify search. Promoters, prices, door levels, crowd age and door reports are **invented** for the prototype.
 
 - **Live prototype:** https://montaigue.github.io/nachtplan/
 - **Startup plan:** [docs/PLAN.md](docs/PLAN.md)

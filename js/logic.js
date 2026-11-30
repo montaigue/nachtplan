@@ -97,6 +97,57 @@ export function isOptionalEmailValid(email) {
   return e === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 }
 
+/**
+ * The night's date in Berlin as YYYY-MM-DD. Before 06:00 still counts as the
+ * previous night, so at 2am on Saturday "tonight" is Friday's party.
+ */
+export function berlinToday(now = new Date()) {
+  const shifted = new Date(now.getTime() - 6 * 3600000);
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).format(shifted);
+}
+
+/** Every act of an event, whether it lists floors or one line-up. */
+export function actsOf(event) {
+  return event.floors ? event.floors.flatMap(f => f.lineup) : (event.lineup || []);
+}
+
+/** A club's events from `today` on, soonest first (unknown start times last within a day). */
+export function upcomingEvents(club, today) {
+  return (club.events || [])
+    .filter(e => e.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.start || '99').localeCompare(b.start || '99'));
+}
+
+/** The club's next event from `today` on, or null when nothing is published. */
+export function nextEvent(club, today) {
+  return upcomingEvents(club, today)[0] || null;
+}
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "Tonight", "Tomorrow", otherwise "Fri 4 Dec". Both dates are YYYY-MM-DD. */
+export function dayLabel(date, today) {
+  if (date === today) return 'Tonight';
+  const d = new Date(`${date}T12:00:00Z`);
+  if (Math.round((d - new Date(`${today}T12:00:00Z`)) / 86400000) === 1) return 'Tomorrow';
+  return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+}
+
+/** "A b2b B" becomes ["A", "B"]; a single act stays as one name. */
+export function b2bParts(act) {
+  return String(act).split(/\s+b2b\s+/i);
+}
+
+const NOT_AN_ARTIST = /^(special guest|surprise resident|guest djs?|community djs?|more tba|tba)\b/i;
+
+/** Spotify search link for one artist name, without "(live)". Null for placeholders such as "Special Guest". */
+export function spotifySearchUrl(name) {
+  const clean = String(name ?? '').replace(/\((live|all night long)\)/gi, '').trim();
+  if (!clean || NOT_AN_ARTIST.test(clean)) return null;
+  return `https://open.spotify.com/search/${encodeURIComponent(clean)}`;
+}
+
 /** Message for a geolocation error. code 1 = permission denied. Returns null when a good fix already exists. */
 export function locationErrorMessage(code, hasFix) {
   if (code === 1) return 'Location off. Allow location access to see where you are. All clubs are still shown.';

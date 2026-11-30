@@ -17,7 +17,8 @@
 ## Common changes
 | I want to… | Edit |
 |---|---|
-| Add or change a club | `js/data.js`: copy a club object, give it a unique `id`, and make `tonight.promoterId` match a promoter. Run `npm test`. It checks the crowd-age span (7–10 years), door level (1–5) and scene label |
+| Add or change a club | `js/data.js`: copy a club object, give it a unique `id`, and make `promoterId` match a promoter. Run `npm test`. It checks the crowd-age span (7–10 years), door level (1–5) and scene label |
+| Update line-ups | `events` in `js/data.js`. Read each club's own website (never Resident Advisor), copy date, title, start and artists exactly, set `source` to the page, and bump `LINEUPS_CHECKED`. Leave `events: []` when nothing is published; never invent a line-up |
 | Add a promoter | `PROMOTERS` in `js/data.js` |
 | Add a music genre | `GENRES` in `js/data.js` (it appears in the questionnaire and filters automatically) |
 | Change a questionnaire question | `STEPS` in `js/app.js` |
@@ -26,7 +27,7 @@
 | Change the plan | `docs/PLAN.md` |
 
 ## Important rules we agreed
-- Every invented figure stays under a visible **Demo data** label.
+- Every invented figure stays under a visible **Demo data** label. Line-ups are real and must stay real.
 - The door is shown as strictness plus crowd reports. A percentage only appears with "based on N reports". No made-up "chance of getting in".
 - Scene labels are exactly `queer-led`, `queer-friendly`, `mixed`, chosen by the promoter.
 - Don't copy Resident Advisor's data automatically (it breaks their terms).
