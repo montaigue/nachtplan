@@ -76,6 +76,12 @@ export function mergeReports(clubReports = [], myReports = [], now = Date.now())
   return [...mine, ...clubReports];
 }
 
+/** The questionnaire email is optional: empty is fine, otherwise it must look like name@domain.tld. */
+export function isOptionalEmailValid(email) {
+  const e = (email || '').trim();
+  return e === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+}
+
 /** Message for a geolocation error. code 1 = permission denied. Returns null when a good fix already exists. */
 export function locationErrorMessage(code, hasFix) {
   if (code === 1) return 'Location off. Allow location access to see where you are. All clubs are still shown.';

@@ -1,7 +1,7 @@
 // Nachtplan prototype: screens and routing.
 // Routes: #welcome #onboarding #foryou #tonight #map #map-<clubId> #club-<clubId> #favs #profile
 import { CLUBS, PROMOTERS, GENRES } from './data.js';
-import { recommend, doorSummary, matchReasons, mergeReports } from './logic.js';
+import { recommend, doorSummary, matchReasons, mergeReports, isOptionalEmailValid } from './logic.js';
 import { store } from './store.js';
 
 const view = document.getElementById('view');
@@ -128,16 +128,23 @@ let stepIndex = 0;
 const STEPS = [
   {
     title: 'First, who are you?',
-    valid: d => d.name.trim() && d.ageBand,
+    valid: d => d.name.trim() && d.ageBand && isOptionalEmailValid(d.email),
     html: d => `
       <label class="field">First name<input type="text" id="ob-name" value="${esc(d.name)}" autocomplete="given-name" maxlength="30"></label>
-      <label class="field">Email <span class="muted" style="font-weight:400">(optional, for event alerts)</span><input type="email" id="ob-email" value="${esc(d.email)}" autocomplete="email"></label>
+      <label class="field">Email <span class="muted" style="font-weight:400">(optional, for event alerts)</span><input type="email" id="ob-email" value="${esc(d.email)}" autocomplete="email" aria-describedby="ob-email-err"><small id="ob-email-err" class="muted" role="alert" ${isOptionalEmailValid(d.email) ? 'hidden' : ''}>That email doesn't look right. Fix it or leave it empty.</small></label>
       <div class="field"><span style="font-weight:600;font-size:.92rem">Age</span>
         <div class="chips">${AGE_BANDS.map(a => `<button class="chip" data-age="${a.id}" aria-pressed="${d.ageBand === a.id}">${a.label}</button>`).join('')}</div>
       </div>`,
     wire: d => {
       document.getElementById('ob-name').oninput = e => { d.name = e.target.value; refreshNext(); };
-      document.getElementById('ob-email').oninput = e => { d.email = e.target.value; };
+      const email = document.getElementById('ob-email');
+      const emailErr = document.getElementById('ob-email-err');
+      email.oninput = () => {
+        d.email = email.value;
+        if (isOptionalEmailValid(d.email)) emailErr.hidden = true;
+        refreshNext();
+      };
+      email.onchange = () => { emailErr.hidden = isOptionalEmailValid(d.email); };
       view.querySelectorAll('[data-age]').forEach(b => b.onclick = () => { d.ageBand = b.dataset.age; renderOnboarding(); });
     }
   },
