@@ -477,14 +477,17 @@ function renderProfile() {
       <button class="btn" id="redo">Change my answers</button>
       <button class="btn ghost" id="reset">Delete my data</button>
     </div>
+    <p id="reset-confirm" hidden class="card">Delete your answers, favourites and reports? <span class="row" style="margin-top:10px"><button class="btn" id="reset-yes">Yes, delete</button><button class="btn ghost" id="reset-no">Cancel</button></span></p>
     <section class="card">
       <span class="eyebrow">What the app stores about you</span>
       <p class="muted" style="font-size:.9rem">In this prototype everything stays on your phone. In the real app this is the profile we'd use to pick clubs and time alerts.</p>
       <pre class="data">${esc(JSON.stringify({ prefs: p, favourites: getFavs() }, null, 2))}</pre>
-    </section>
-    <p id="reset-confirm" hidden class="card">Delete your answers, favourites and reports? <span class="row" style="margin-top:10px"><button class="btn" id="reset-yes">Yes, delete</button><button class="btn ghost" id="reset-no">Cancel</button></span></p>`;
+    </section>`;
   document.getElementById('redo').onclick = () => { draft = null; location.hash = '#onboarding'; };
-  document.getElementById('reset').onclick = () => { document.getElementById('reset-confirm').hidden = false; };
+  document.getElementById('reset').onclick = () => {
+    document.getElementById('reset-confirm').hidden = false;
+    document.getElementById('reset-yes').focus();
+  };
   document.getElementById('reset-no').onclick = () => { document.getElementById('reset-confirm').hidden = true; };
   document.getElementById('reset-yes').onclick = () => { store.clear(); location.hash = '#welcome'; };
 }
