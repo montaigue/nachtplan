@@ -21,7 +21,7 @@
 | Add a promoter | `PROMOTERS` in `js/data.js` |
 | Add a music genre | `GENRES` in `js/data.js` (it appears in the questionnaire and filters automatically) |
 | Change a questionnaire question | `STEPS` in `js/app.js` |
-| Change how "For you" ranks clubs | `scoreClub` in `js/logic.js` (weights: genre 40, age 20, scene 20, budget 10, door 10) and its tests in `tests/logic.test.js` |
+| Change how "For you" ranks clubs | `scoreClub` in `js/logic.js` (weights: genre 35, age 15, scene 20, budget 20, door 10) and its tests in `tests/logic.test.js` |
 | Change colours or fonts | Tokens at the top of `css/style.css` |
 | Change the plan | `docs/PLAN.md` |
 

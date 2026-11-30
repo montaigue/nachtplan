@@ -19,7 +19,8 @@ const SCENE_FIT = {
 const BUDGET_MAX_ENTRY = { low: 12, mid: 20, high: Infinity };
 
 /**
- * Score 0-100. Weights: genre 40, age 20, scene 20, budget 10, door 10.
+ * Score 0-100. Weights: genre 35, age 15, scene 20, budget 20, door 10.
+ * Budget: full points in budget, half up to €3 over, none beyond.
  * prefs = { ageRange:[min,max], genres:[], scene:'queer-led'|'queer-friendly'|'mixed'|'any', budget:'low'|'mid'|'high', strictDoorOk:boolean }
  */
 export function scoreClub(prefs, club) {
@@ -33,10 +34,11 @@ export function scoreClub(prefs, club) {
   const age = ageOverlap / (cMax - cMin);
 
   const scene = !prefs.scene || prefs.scene === 'any' ? 1 : SCENE_FIT[prefs.scene][club.scene];
-  const budget = club.prices.entry <= (BUDGET_MAX_ENTRY[prefs.budget] ?? Infinity) ? 1 : 0.3;
+  const maxEntry = BUDGET_MAX_ENTRY[prefs.budget] ?? Infinity;
+  const budget = club.prices.entry <= maxEntry ? 1 : club.prices.entry <= maxEntry + 3 ? 0.5 : 0;
   const door = prefs.strictDoorOk ? 1 : (5 - club.door) / 4;
 
-  return Math.round(40 * genre + 20 * age + 20 * scene + 10 * budget + 10 * door);
+  return Math.round(35 * genre + 15 * age + 20 * scene + 20 * budget + 10 * door);
 }
 
 /** Clubs sorted by score, highest first. Each returned club gets a `score`. Never drops clubs. */
@@ -74,6 +76,19 @@ export function mergeReports(clubReports = [], myReports = [], now = Date.now())
     .map(x => ({ outcome: x.outcome, queueMin: x.queueMin, minutesAgo: Math.round((now - x.ts) / 60000), mine: true }))
     .sort((a, b) => a.minutesAgo - b.minutesAgo);
   return [...mine, ...clubReports];
+}
+
+/** "just now" for this minute, otherwise "N min ago". */
+export function minutesAgoLabel(minutes) {
+  return minutes < 1 ? 'just now' : `${minutes} min ago`;
+}
+
+const BACK_TABS = { foryou: 'For you', tonight: 'Tonight', map: 'Map', favs: 'Favourites' };
+
+/** Where a club page's back link goes: the main tab you came from, Tonight if unknown. */
+export function backLinkFor(lastTab) {
+  const tab = BACK_TABS[lastTab] ? lastTab : 'tonight';
+  return { href: `#${tab}`, label: BACK_TABS[tab] };
 }
 
 /** The questionnaire email is optional: empty is fine, otherwise it must look like name@domain.tld. */

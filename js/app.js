@@ -1,11 +1,13 @@
 // Nachtplan prototype: screens and routing.
 // Routes: #welcome #onboarding #foryou #tonight #map #map-<clubId> #club-<clubId> #favs #profile
 import { CLUBS, PROMOTERS, GENRES } from './data.js';
-import { recommend, doorSummary, matchReasons, mergeReports, isOptionalEmailValid } from './logic.js';
+import { recommend, doorSummary, matchReasons, mergeReports, isOptionalEmailValid, minutesAgoLabel, backLinkFor } from './logic.js';
 import { store } from './store.js';
 
 const view = document.getElementById('view');
 const tabbar = document.getElementById('tabbar');
+const LOCATE_ICON = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+let lastTab = null; // main tab the user was last on, for the club page back link
 
 /* ---------- helpers ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -244,7 +246,7 @@ function renderForYou() {
   const top = ranked.slice(0, 6);
   view.innerHTML = `
     <section style="display:flex;flex-direction:column;gap:6px">
-      <span class="eyebrow">Saturday night · Berlin</span>
+      <span class="eyebrow">Tonight · Berlin</span>
       <h1>Hey ${esc(prefs.name)}, here's your night.</h1>
       <p class="muted">Picked from your answers: ${prefs.genres.map(esc).join(', ')} · ${SCENES.find(s => s.id === prefs.scene)?.label} · ${BUDGETS.find(b => b.id === prefs.budget)?.hint.toLowerCase()}.</p>
     </section>
@@ -287,13 +289,13 @@ function doorBlock(club) {
   const summary = s.count === 0
     ? `<p class="door-stat">No reports yet tonight</p><p class="muted">Be the first: tell others how the door is.</p>`
     : `<p class="door-stat">Got in ${ins} of ${s.count} · queue ~${s.avgQueue} min</p>
-       <p class="muted">${Math.round(s.inRate * 100)}% got in, based on ${s.count} report${s.count > 1 ? 's' : ''} · latest ${s.latestMinutesAgo} min ago</p>`;
+       <p class="muted">${Math.round(s.inRate * 100)}% got in, based on ${s.count} report${s.count > 1 ? 's' : ''} · latest ${minutesAgoLabel(s.latestMinutesAgo)}</p>`;
   return `
   <section class="card door-big">
     <span class="eyebrow">The door right now</span>
     <p>${doorMeter(club.door)} <b style="margin-left:6px">${DOOR_WORD[club.door]}</b></p>
     ${summary}
-    ${s.count ? `<ul class="report-list">${reports.slice(0, 5).map(x => `<li><span class="${x.outcome}">${x.outcome === 'in' ? '✓ Got in' : '✕ Turned away'}${x.mine ? ' (you)' : ''}</span><span class="mono">${x.queueMin} min queue · ${x.minutesAgo} min ago</span></li>`).join('')}</ul>` : ''}
+    ${s.count ? `<ul class="report-list">${reports.slice(0, 5).map(x => `<li><span class="${x.outcome}">${x.outcome === 'in' ? '✓ Got in' : '✕ Turned away'}${x.mine ? ' (you)' : ''}</span><span class="mono">${x.queueMin} min queue · ${minutesAgoLabel(x.minutesAgo)}</span></li>`).join('')}</ul>` : ''}
     <form id="report-form" class="step" style="gap:10px">
       <span class="eyebrow">Report the door</span>
       <div class="chips" role="group" aria-label="Outcome">
@@ -315,8 +317,9 @@ function renderClub(id) {
   const favs = getFavs();
   const promoter = promoterById(club.tonight.promoterId);
   const p = club.prices;
+  const back = backLinkFor(lastTab);
   view.innerHTML = `
-    <a href="#tonight" class="muted" style="text-decoration:none">← Tonight</a>
+    <a href="${back.href}" class="muted" style="text-decoration:none">← ${back.label}</a>
     <section class="detail-head">
       <span class="eyebrow">${esc(club.district)} · doors ${esc(club.tonight.start)}</span>
       <div class="promoter">
@@ -395,7 +398,7 @@ function renderMapView(focusId) {
       <h1>Map</h1>
     </section>
     <div class="map-tools">
-      <button class="btn ghost" id="locate">⌖ Show where I am</button>
+      <button class="btn ghost" id="locate">${LOCATE_ICON} Show where I am</button>
       <span class="map-note" id="map-note"></span>
     </div>
     <div class="legend"><span class="ql">Queer-led</span><span class="qf">Queer-friendly</span><span class="mx">Mixed</span></div>
@@ -507,6 +510,7 @@ function route() {
     if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 
+  if (['foryou', 'tonight', 'map', 'favs'].includes(name)) lastTab = name;
   if (name !== 'map') mapModule?.stopMap();
 
   switch (name) {

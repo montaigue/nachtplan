@@ -55,6 +55,8 @@ main { max-width: 640px; margin: 0 auto; padding: 18px max(16px, env(safe-area-i
 }
 .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; font-size: 0.72rem; color: var(--muted); font-weight: 600; }
 .tabbar a .ti { font-size: 1.15rem; line-height: 1; }
+.icon { width: 1.1em; height: 1.1em; vertical-align: -0.18em; flex-shrink: 0; }
+.profile-link { color: var(--fg); }
 .tabbar a[aria-current="page"] { color: var(--accent); }
 
 /* type */
