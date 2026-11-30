@@ -2,7 +2,7 @@
 // hand from the club's own website on LINEUPS_CHECKED; `source` is the page it came from.
 // Nothing comes from Resident Advisor (their terms forbid copying). A club with
 // `events: []` published no line-up we could read; never fill one in.
-// DEMO: promoters, prices, door level, crowd age, dress code and door reports.
+// DEMO: promoters, prices, door level, crowd age, dress code. No door reports yet (upcoming feature).
 //
 // Event: { date: 'YYYY-MM-DD', title, start: 'HH:MM' or null, lineup: [...]
 //          or floors: [{ name, lineup }], ticketUrl, source, spotify?: false for
@@ -26,7 +26,6 @@ export const PROMOTERS = [
   { id: 'livehaus', name: 'Livehaus Konzerte', description: 'Indie, rock and pop concerts, then a party after.' }
 ];
 
-const r = (outcome, queueMin, minutesAgo) => ({ outcome, queueMin, minutesAgo });
 
 export const CLUBS = [
   {
@@ -42,7 +41,6 @@ export const CLUBS = [
         { name: "Panorama Bar", lineup: ["BASHKKA", "Derrick Carter", "Ferg b2b Brennan", "Fiedel", "Luke Solomon", "Rosie Ama", "Tal Fussman"] }
       ], ticketUrl: null, source: "https://www.berghain.berlin/en/program/" }
     ],
-    reports: [r('out', 90, 8), r('in', 120, 25), r('out', 100, 40), r('out', 80, 55), r('in', 110, 70), r('out', 95, 95)]
   },
   {
     id: 'tresor', name: 'Tresor', district: 'Mitte', lat: 52.5100, lng: 13.4197,
@@ -64,7 +62,6 @@ export const CLUBS = [
         { name: "Globus", lineup: ["Eric Cloutier b2b XDB (all night long)"] }
       ], ticketUrl: "https://ra.co/events/2572474", source: "https://tresorberlin.com/event/20261205-tresor-klubnacht/" }
     ],
-    reports: [r('in', 30, 12), r('in', 25, 35), r('out', 40, 50)]
   },
   {
     id: 'katerblau', name: 'Kater Blau', district: 'Friedrichshain', lat: 52.5113, lng: 13.4254,
@@ -92,7 +89,6 @@ export const CLUBS = [
         { name: "Extra by Fiasco", lineup: ["Seb Webber b2b Max Blume", "Simml b2b Lottl", "Sinamin b2b Überhaupt & Außerdem"] }
       ], ticketUrl: "https://de.ra.co/events/2563041", source: "https://www.katerclub.de/" }
     ],
-    reports: [r('out', 45, 18), r('in', 40, 40), r('in', 35, 65)]
   },
   {
     id: 'renate', name: 'Salon zur Wilden Renate', district: 'Friedrichshain', lat: 52.4975, lng: 13.4655,
@@ -111,7 +107,6 @@ export const CLUBS = [
         { name: "Black (HIR)", lineup: ["Amphia", "Khloe", "Barbad"] }
       ], ticketUrl: "https://de.ra.co/events/2552136", source: "https://www.renate.cc/" }
     ],
-    reports: [r('in', 25, 30), r('out', 30, 45), r('in', 20, 75)]
   },
   {
     id: 'matrix', name: 'Matrix', district: 'Friedrichshain', lat: 52.5054, lng: 13.4492,
@@ -121,7 +116,6 @@ export const CLUBS = [
     events: [
       { date: "2026-11-30", title: "Reboot", start: "22:00", lineup: ["DJ MIBA"], ticketUrl: "https://www.eventbrite.de/o/matrix-club-berlin-8503327526", source: "https://matrix-berlin.de/schedule" }
     ],
-    reports: [r('in', 15, 5), r('in', 20, 30), r('in', 10, 60)]
   },
   {
     id: 'cassiopeia', name: 'Cassiopeia', district: 'Friedrichshain', lat: 52.5076, lng: 13.4545,
@@ -136,7 +130,6 @@ export const CLUBS = [
       { date: "2026-12-04", title: "Empire Of Giants Jahresabschluss (concert)", start: "20:00", lineup: ["Empire Of Giants"], ticketUrl: null, source: "https://www.cassiopeia-berlin.de/club" },
       { date: "2026-12-04", title: "I Can't Stop Dancing: Christmas Party Edition", start: "22:00", lineup: [], ticketUrl: null, source: "https://www.cassiopeia-berlin.de/club" }
     ],
-    reports: [r('in', 5, 14)]
   },
   {
     id: 'weekend', name: 'Weekend Club', district: 'Mitte (Alexanderplatz)', lat: 52.5225, lng: 13.4140,
@@ -146,7 +139,6 @@ export const CLUBS = [
     events: [
       { date: "2026-12-05", title: "Propaganda: Mister Gay Berlin 2026", start: "22:00", lineup: [], ticketUrl: "https://www.eventim-light.com/de/a/66bd1c5a5f95d22f84def2fd/e/6ad880e371ca20fd0a2ae2e1", source: "https://www.weekendclub.berlin/events" }
     ],
-    reports: [r('in', 15, 25)]
   },
   {
     id: 'ritterbutzke', name: 'Ritter Butzke', district: 'Kreuzberg', lat: 52.5027, lng: 13.4085,
@@ -158,7 +150,6 @@ export const CLUBS = [
       { date: "2026-12-05", title: "Michael Canitrot", start: null, lineup: ["Michael Canitrot"], ticketUrl: null, source: "https://club.ritterbutzke.com/event/051226-MICHAELCANITROT" },
       { date: "2026-12-05", title: "Don Diablo", start: null, lineup: ["Don Diablo"], ticketUrl: null, source: "https://club.ritterbutzke.com/event/051226-DONDIABLO" }
     ],
-    reports: [r('in', 25, 18), r('in', 30, 48)]
   },
   {
     id: 'ohm', name: 'OHM', district: 'Mitte', lat: 52.5102, lng: 13.4199,
@@ -170,7 +161,6 @@ export const CLUBS = [
       { date: "2026-12-04", title: "Body Language pres. Body Talk", start: "23:59", lineup: ["131bpm", "Camilla Rae", "Surprise Resident"], ticketUrl: null, source: "https://ohmberlin.com/" },
       { date: "2026-12-05", title: "Harmony Label Night", start: "23:59", lineup: ["Ayū & BB. angel (live)", "Blu:sh", "Georgia Bird", "Mary Lake b2b Hylke", "Yan"], ticketUrl: null, source: "https://ohmberlin.com/" }
     ],
-    reports: []
   },
   {
     id: 'gretchen', name: 'Gretchen', district: 'Kreuzberg', lat: 52.4990, lng: 13.3850,
@@ -193,7 +183,6 @@ export const CLUBS = [
       ], ticketUrl: null, source: "https://www.gretchen-club.de/detail.php?id=3641" },
       { date: "2026-12-06", title: "System Olympia", start: "20:30", lineup: ["System Olympia (live)", "Paty Vapor"], ticketUrl: null, source: "https://www.gretchen-club.de/detail.php?id=3560" }
     ],
-    reports: [r('in', 10, 20)]
   },
   {
     id: 'so36', name: 'SO36', district: 'Kreuzberg', lat: 52.5003, lng: 13.4222,
@@ -209,7 +198,6 @@ export const CLUBS = [
       { date: "2026-12-05", title: "Udo Butter & Das Team", start: null, lineup: [], ticketUrl: "https://www.so36.com/produkte/96641-tickets-udo-butter-das-team-so36-berlin-am-05-12-2026", source: "https://www.so36.com/" },
       { date: "2026-12-06", title: "Вышел покурить / Vyshel Pokurit", start: null, lineup: [], ticketUrl: "https://www.so36.com/produkte/93864-tickets-vyshel-pokurit-so36-berlin-am-06-12-2026", source: "https://www.so36.com/" }
     ],
-    reports: [r('in', 10, 30)]
   },
   {
     id: 'ronsons', name: "Monster Ronson's Ichiban Karaoke", district: 'Friedrichshain', lat: 52.5055, lng: 13.4485,
@@ -225,7 +213,6 @@ export const CLUBS = [
       { date: "2026-12-05", title: "Sing with Fortune Taylor & Ferris Mueller", start: "18:00", lineup: ["Fortune Taylor", "Ferris Mueller"], ticketUrl: null, source: "https://karaokemonster.de/events", spotify: false },
       { date: "2026-12-06", title: "Sing with Scotty Technology", start: "18:00", lineup: ["Scotty Technology"], ticketUrl: null, source: "https://karaokemonster.de/events", spotify: false }
     ],
-    reports: []
   },
   {
     id: 'hoppetosse', name: 'Hoppetosse', district: 'Treptow', lat: 52.4970, lng: 13.4530,
@@ -238,7 +225,6 @@ export const CLUBS = [
       { date: "2026-12-04", title: "Get Perlonized", start: "23:59", lineup: ["A Guy Called Gerald (live)", "Daniel Bell", "Sammy Dee", "Zip"], ticketUrl: null, source: "https://hoppetosse.berlin/program/" },
       { date: "2026-12-05", title: "Pager Records", start: "23:00", lineup: ["Tom Ries b2b Klix", "Thilini", "Rayya", "Markus Sommer"], ticketUrl: null, source: "https://hoppetosse.berlin/program/" }
     ],
-    reports: [r('in', 10, 15), r('in', 15, 55)]
   },
   {
     id: 'paloma', name: "Paloma Bar", district: "Kreuzberg", lat: 52.4990, lng: 13.4183,
@@ -257,7 +243,6 @@ export const CLUBS = [
       ], ticketUrl: null, source: "https://palomabar.de/programm.php" },
       { date: "2026-12-06", title: "Contr4st pres. FKA.M4A", start: null, lineup: ["JAY JACKSON (FKA.M4A)", "ORIK"], ticketUrl: null, source: "https://palomabar.de/programm.php" }
     ],
-    reports: [r('in', 10, 25)]
   },
   {
     id: 'crackbellmer', name: "Crack Bellmer", district: "Friedrichshain (RAW)", lat: 52.5078, lng: 13.4560,
@@ -273,7 +258,6 @@ export const CLUBS = [
       { date: "2026-12-05", title: "Ala Børa: Icing on the Cake", start: "22:00", lineup: ["Anaté", "KITI ARSA", "Lilly & Kazan", "Nedelcut", "SAXØNWAX"], ticketUrl: null, source: "https://www.crackbellmer.de/program/this-month" },
       { date: "2026-12-06", title: "The Sinners Saloon (cabaret)", start: "19:30", lineup: ["Freida Nipples", "Lady Wildflower", "Billy Von Burton", "Lumineiro Salve", "Lady Toxic", "Setty Mois", "Don Rogall"], ticketUrl: null, source: "https://www.crackbellmer.de/program/this-month", spotify: false }
     ],
-    reports: [r('in', 5, 20), r('in', 10, 50)]
   },
   {
     id: 'fitzroy', name: "Fitzroy", district: "Mitte (Jannowitzbrücke)", lat: 52.5128, lng: 13.4195,
@@ -285,7 +269,6 @@ export const CLUBS = [
       { date: "2026-12-05", title: "Supersonic", start: "22:00", lineup: ["Eline", "Carmelina"], ticketUrl: "https://fr.ra.co/events/2559937", source: "https://www.fitzroy-berlin.de/" },
       { date: "2026-12-06", title: "FADE. Edition 6", start: "17:00", lineup: ["mi-el", "Hanaby", "Kikelomo", "Amowia", "LIL RISK"], ticketUrl: "https://fr.ra.co/events/2585540", source: "https://www.fitzroy-berlin.de/" }
     ],
-    reports: [r('in', 20, 15), r('out', 25, 45)]
   },
   {
     id: 'lido', name: "Lido", district: "Kreuzberg", lat: 52.4993, lng: 13.4446,
@@ -302,7 +285,6 @@ export const CLUBS = [
       { date: "2026-12-05", title: "Dancing With Myself! (80s, pop, disco)", start: "23:59", lineup: [], ticketUrl: null, source: "https://www.lido-berlin.de/" },
       { date: "2026-12-06", title: "Senta (sold out)", start: "16:00", lineup: ["SENTA"], ticketUrl: null, source: "https://www.lido-berlin.de/" }
     ],
-    reports: [r('in', 5, 30)]
   },
   {
     id: 'privatclub', name: "Privatclub", district: "Kreuzberg", lat: 52.4996, lng: 13.4372,
@@ -319,7 +301,6 @@ export const CLUBS = [
       { date: "2026-12-05", title: "Hip City Soul Club", start: "23:00", lineup: [], ticketUrl: null, source: "https://www.privatclub-berlin.de/" },
       { date: "2026-12-06", title: "Pauken & Planeten meets Nevio Passaro (kids' concert)", start: "13:00", lineup: ["Pauken & Planeten", "Nevio Passaro"], ticketUrl: "https://milchsalon.de/shop/tickets/20261206-pauken-planeten-meets-nevio-passaro/", source: "https://www.privatclub-berlin.de/" }
     ],
-    reports: []
   },
   {
     id: 'astra', name: "Astra Kulturhaus", district: "Friedrichshain (RAW)", lat: 52.5070, lng: 13.4540,
@@ -334,7 +315,6 @@ export const CLUBS = [
       { date: "2026-12-05", title: "Bingo Loco", start: null, lineup: [], ticketUrl: null, source: "https://www.astra-berlin.de/", spotify: false },
       { date: "2026-12-06", title: "Shabjdeed & Al Nather", start: "20:00", lineup: ["SHABJDEED", "AL NATHER"], ticketUrl: null, source: "https://www.astra-berlin.de/" }
     ],
-    reports: [r('in', 10, 40)]
   },
   {
     id: 'badehaus', name: "Badehaus", district: "Friedrichshain (RAW)", lat: 52.5083, lng: 13.4530,
@@ -350,6 +330,5 @@ export const CLUBS = [
       { date: "2026-12-04", title: "Dominic Donner", start: "19:00", lineup: ["DOMINIC DONNER"], ticketUrl: "https://www.greyzone-tickets.de/produkte/1301", source: "https://www.badehaus-berlin.com/" },
       { date: "2026-12-04", title: "VIBEZ! Dubwise", start: "23:30", lineup: [], ticketUrl: null, source: "https://www.badehaus-berlin.com/" }
     ],
-    reports: [r('in', 5, 35)]
   }
 ];

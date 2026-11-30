@@ -1,7 +1,7 @@
 // Nachtplan prototype: screens and routing.
 // Routes: #welcome #onboarding #foryou #tonight #map #map-<clubId> #club-<clubId> #favs #profile
 import { CLUBS, PROMOTERS, GENRES, LINEUPS_CHECKED } from './data.js';
-import { recommend, doorSummary, matchReasons, mergeReports, isOptionalEmailValid, minutesAgoLabel, backLinkFor,
+import { recommend, matchReasons, isOptionalEmailValid, backLinkFor,
   berlinToday, upcomingEvents, nextEvent, dayLabel, actsOf, b2bParts, spotifySearchUrl } from './logic.js';
 import { store } from './store.js';
 
@@ -21,8 +21,6 @@ const SCENE_WORD = { 'queer-led': 'Queer-led', 'queer-friendly': 'Queer-friendly
 const getPrefs = () => store.get('prefs');
 const getFavs = () => store.get('favs', { clubs: [], promoters: [] });
 const setFavs = f => store.set('favs', f);
-const myReportsFor = id => (store.get('myReports', {})[id] || []);
-const reportsFor = club => mergeReports(club.reports, myReportsFor(club.id));
 
 const doorMeter = lvl => `<span class="door lvl-${lvl}" aria-label="Door ${lvl} of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= lvl ? 'on' : ''}"></i>`).join('')}</span>`;
 const sceneTag = s => `<span class="tag scene ${s}">${SCENE_WORD[s]}</span>`;
@@ -131,13 +129,13 @@ function renderWelcome() {
     <p class="muted">Every Berlin club in one place: who's playing, how the door is right now, what it costs, the crowd and the vibe.</p>
     <ul>
       <li>Who's playing this week, straight from each club's own site</li>
-      <li>Live door and queue reports from people in line</li>
+      <li>Door strictness from 1 (easy) to 5 (hardest), with live queue reports coming soon</li>
       <li>Entry, drink and table prices</li>
       <li>Crowd age, dress code, queer-led or mixed</li>
       <li>A map of everything near you</li>
     </ul>
     <a class="btn block" href="#onboarding">Get started</a>
-    <p class="muted" style="font-size:.85rem">Takes about 30 seconds. Student prototype: line-ups are real, read from each club's website on ${CHECKED_LABEL}. Prices and door reports are demo data.</p>
+    <p class="muted" style="font-size:.85rem">Takes about 30 seconds. Student prototype: line-ups are real, read from each club's website on ${CHECKED_LABEL}. Prices and door levels are demo data.</p>
   </section>`;
 }
 
@@ -324,28 +322,16 @@ function renderTonight() {
 
 /* ---------- Club detail ---------- */
 function doorBlock(club) {
-  const reports = reportsFor(club);
-  const s = doorSummary(reports);
-  const ins = reports.filter(x => x.outcome === 'in').length;
-  const summary = s.count === 0
-    ? `<p class="door-stat">No reports yet tonight</p><p class="muted">Be the first: tell others how the door is.</p>`
-    : `<p class="door-stat">Got in ${ins} of ${s.count} · queue ~${s.avgQueue} min</p>
-       <p class="muted">${Math.round(s.inRate * 100)}% got in, based on ${s.count} report${s.count > 1 ? 's' : ''} · latest ${minutesAgoLabel(s.latestMinutesAgo)}</p>`;
   return `
   <section class="card door-big">
-    <span class="eyebrow">The door right now</span>
-    <p>${doorMeter(club.door)} <b style="margin-left:6px">${DOOR_WORD[club.door]}</b></p>
-    ${summary}
-    ${s.count ? `<ul class="report-list">${reports.slice(0, 5).map(x => `<li><span class="${x.outcome}">${x.outcome === 'in' ? '✓ Got in' : '✕ Turned away'}${x.mine ? ' (you)' : ''}</span><span class="mono">${x.queueMin} min queue · ${minutesAgoLabel(x.minutesAgo)}</span></li>`).join('')}</ul>` : ''}
-    <form id="report-form" class="step" style="gap:10px">
-      <span class="eyebrow">Report the door</span>
-      <div class="chips" role="group" aria-label="Outcome">
-        <button type="button" class="chip" data-outcome="in" aria-pressed="false">✓ I got in</button>
-        <button type="button" class="chip" data-outcome="out" aria-pressed="false">✕ Turned away</button>
-      </div>
-      <label class="field">Queue (minutes)<input type="number" id="report-queue" min="0" max="300" value="20" inputmode="numeric"></label>
-      <button class="btn" id="report-send" disabled>Send report</button>
-    </form>
+    <span class="eyebrow">Door strictness</span>
+    <p>${doorMeter(club.door)} <b style="margin-left:6px">${DOOR_WORD[club.door]}</b> <span class="muted mono">${club.door} of 5</span></p>
+    <p class="muted" style="font-size:.85rem">1 is easy, 5 is the hardest door in Berlin.</p>
+    <div class="upcoming">
+      <span class="tag">Upcoming feature</span>
+      <p><b>Live queue and door reports</b></p>
+      <p class="muted">Soon people in line will share how long the queue is and whether they got in, so you know before you go.</p>
+    </div>
   </section>`;
 }
 
@@ -414,26 +400,9 @@ function renderClub(id) {
         <tr><td>Table (min. spend)</td><td>${p.table ? euro(p.table) : 'No tables'}</td></tr>
       </table>
     </section>
-    <p class="muted" style="font-size:.8rem">Line-ups are real, read from the club's website on ${CHECKED_LABEL}. Prices, door, crowd, promoter and reports are demo data.</p>`;
+    <p class="muted" style="font-size:.8rem">Line-ups are real, read from the club's website on ${CHECKED_LABEL}. Prices, door strictness, crowd and promoter are demo data.</p>`;
 
   wireFavButtons();
-  let outcome = null;
-  const send = document.getElementById('report-send');
-  view.querySelectorAll('[data-outcome]').forEach(b => b.onclick = () => {
-    outcome = b.dataset.outcome;
-    view.querySelectorAll('[data-outcome]').forEach(x => x.setAttribute('aria-pressed', x === b));
-    send.disabled = false;
-  });
-  document.getElementById('report-form').onsubmit = e => {
-    e.preventDefault();
-    if (!outcome) return;
-    const q = Math.max(0, Math.min(300, parseInt(document.getElementById('report-queue').value, 10) || 0));
-    const all = store.get('myReports', {});
-    all[club.id] = [...(all[club.id] || []), { outcome, queueMin: q, ts: Date.now() }];
-    store.set('myReports', all);
-    renderClub(club.id);
-    toast('Thanks for the report', ` Your update helps everyone heading to ${club.name}.`);
-  };
 }
 
 /* ---------- Map ---------- */
@@ -530,7 +499,7 @@ function renderProfile() {
       <button class="btn" id="redo">Change my answers</button>
       <button class="btn ghost" id="reset">Delete my data</button>
     </div>
-    <p id="reset-confirm" hidden class="card">Delete your answers, favourites and reports? <span class="row" style="margin-top:10px"><button class="btn" id="reset-yes">Yes, delete</button><button class="btn ghost" id="reset-no">Cancel</button></span></p>
+    <p id="reset-confirm" hidden class="card">Delete your answers and favourites? <span class="row" style="margin-top:10px"><button class="btn" id="reset-yes">Yes, delete</button><button class="btn ghost" id="reset-no">Cancel</button></span></p>
     <section class="card">
       <span class="eyebrow">What the app stores about you</span>
       <p class="muted" style="font-size:.9rem">In this prototype everything stays on your phone. In the real app this is the profile we'd use to pick clubs and time alerts.</p>

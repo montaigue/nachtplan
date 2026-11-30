@@ -28,7 +28,7 @@
 
 ## Important rules we agreed
 - Every invented figure stays under a visible **Demo data** label. Line-ups are real and must stay real.
-- The door is shown as strictness plus crowd reports. A percentage only appears with "based on N reports". No made-up "chance of getting in".
+- The door is shown as strictness 1–5 only. Live queue and door reports stay an "Upcoming feature" until real reports exist (the sample `reports` in `js/data.js` are not shown). When they come, a percentage only appears with "based on N reports". No made-up "chance of getting in".
 - Scene labels are exactly `queer-led`, `queer-friendly`, `mixed`, chosen by the promoter.
 - Don't copy Resident Advisor's data automatically (it breaks their terms).
 

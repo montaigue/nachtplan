@@ -27,11 +27,11 @@ Our first users are **locals and newcomers aged 20–35**. They go out most ofte
 1. **Sign-up questionnaire** (30 seconds): age, music, scene, budget, nights out, attitude to strict doors.
 2. **For you:** clubs ranked by match % with the reasons ("Techno · Queer-led · Your age group").
 3. **Tonight:** every club with its next event, genre, entry price, door strictness, crowd age and scene; filter by music, crowd and price.
-4. **Club page:** the **real line-up for the whole week** (read from each club's own website, with a link to the source), every artist linked to a **Spotify search**, promoter, dress code, entry, drink and table prices, **live door reports**, a **Report the door** button, and **tickets**.
+4. **Club page:** the **real line-up for the whole week** (read from each club's own website, with a link to the source), every artist linked to a **Spotify search**, promoter, dress code, entry, drink and table prices, the **door strictness level (1–5)**, and **tickets**. Live queue and door reports are shown as an **upcoming feature**: we have no real reports yet, so the prototype doesn't show made-up ones.
 5. **Live map:** every club as a pin coloured by scene, plus your own location and the nearest club.
 6. **Favourites:** follow clubs and promoters and get notified when they announce events.
 
-**How the door works (our core idea):** the app shows a door-strictness level (1–5) plus **live crowd reports**: "Got in 7 of 9 · queue ~40 min · latest 12 min ago". A percentage is only shown together with the number of reports behind it. We deliberately don't invent a precise "62% chance": with no real data it would be wrong, and it would turn clubs against us.
+**How the door works (our core idea):** the app shows a door-strictness level (1–5), and from the beta on adds **live crowd reports**: "Got in 7 of 9 · queue ~40 min · latest 12 min ago". A percentage is only shown together with the number of reports behind it. We deliberately don't invent a precise "62% chance": with no real data it would be wrong, and it would turn clubs against us.
 
 ## 5. Competition
 | Competitor | What they do well | What they miss |
@@ -117,7 +117,7 @@ for a student team of 3–4; costs are list prices of the free and starter tiers
 | Real line-ups | Done | 20 clubs, 30 Nov – 6 Dec, each event linked to the club page it came from. Clubs without a readable line-up were replaced, not filled in. |
 | Spotify links | Done | Each artist links to a Spotify search; "b2b" pairs get one link per artist. Karaoke hosts, talks and theatre get none. |
 | Whole-week view | Next, ~4–5 h | Day picker (Tonight · Tue 1 · … · Sun 6) on Tonight, For you and the map. See `docs/superpowers/plans/2026-11-30-week-view.md`. |
-| Demo labels | Done | Line-ups are marked real. Prices, door level, crowd age, promoters and door reports stay marked as demo. |
+| Demo labels | Done | Line-ups are marked real. Prices, door level, crowd age and promoters stay marked as demo. Door and queue reports are hidden behind an "Upcoming feature" note until real reports exist. |
 
 **Limit to say out loud in the presentation:** the line-ups stop on Sun 6 Dec, and refreshing
 them is manual. That is exactly the problem phases 1 and 2 solve.
