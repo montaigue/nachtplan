@@ -148,6 +148,34 @@ export function spotifySearchUrl(name) {
   return `https://open.spotify.com/search/${encodeURIComponent(clean)}`;
 }
 
+/** Rough walking minutes for a straight-line distance (streets add ~30%, 5 km/h). */
+export function walkMinutes(km) {
+  return Math.max(1, Math.round((km * 1.3 / 5) * 60));
+}
+
+/**
+ * Alternatives after being turned away at `rejected`: clubs with an event `today`
+ * and an easier door (same level only if nothing easier is open).
+ * closest = nearest of those; best = highest match score within `maxKm`, a different
+ * club from closest when possible. Each pick is { club, km, event }. Nulls when none.
+ */
+export function planB(rejected, clubs, prefs, today, maxKm = 5) {
+  const open = clubs
+    .filter(c => c.id !== rejected.id && (c.events || []).some(e => e.date === today))
+    .map(c => ({ club: c, km: distanceKm(rejected.lat, rejected.lng, c.lat, c.lng), event: upcomingEvents(c, today)[0] }));
+  const easier = open.filter(x => x.club.door < rejected.door);
+  const pool = easier.length ? easier : open.filter(x => x.club.door <= rejected.door);
+  if (!pool.length) return { closest: null, best: null, easierDoor: false };
+  const byKm = [...pool].sort((a, b) => a.km - b.km);
+  const closest = byKm[0];
+  const near = pool.filter(x => x.km <= maxKm);
+  const ranked = (near.length ? near : byKm)
+    .map(x => ({ ...x, score: scoreClub(prefs || {}, x.club) }))
+    .sort((a, b) => b.score - a.score || a.km - b.km);
+  const best = ranked.find(x => x.club.id !== closest.club.id) || null;
+  return { closest, best, easierDoor: easier.length > 0 };
+}
+
 /** Message for a geolocation error. code 1 = permission denied. Returns null when a good fix already exists. */
 export function locationErrorMessage(code, hasFix) {
   if (code === 1) return 'Location off. Allow location access to see where you are. All clubs are still shown.';

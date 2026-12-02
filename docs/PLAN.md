@@ -117,6 +117,7 @@ for a student team of 3–4; costs are list prices of the free and starter tiers
 | Real line-ups | Done | 20 clubs, 30 Nov – 6 Dec, each event linked to the club page it came from. Clubs without a readable line-up were replaced, not filled in. |
 | Spotify links | Done | Each artist links to a Spotify search; "b2b" pairs get one link per artist. Karaoke hosts, talks and theatre get none. |
 | Whole-week view | Next, ~4–5 h | Day picker (Tonight · Tue 1 · … · Sun 6) on Tonight, For you and the map. See `docs/superpowers/plans/2026-11-30-week-view.md`. |
+| "Didn't get in?" alternatives | Done | On each club page: the closest club open tonight with an easier door, and the best match for the user within 5 km. Uses demo door levels and approximate locations. |
 | Demo labels | Done | Line-ups are marked real. Prices, door level, crowd age and promoters stay marked as demo. Door and queue reports are hidden behind an "Upcoming feature" note until real reports exist. |
 
 **Limit to say out loud in the presentation:** the line-ups stop on Sun 6 Dec, and refreshing

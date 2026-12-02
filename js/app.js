@@ -2,7 +2,8 @@
 // Routes: #welcome #onboarding #foryou #tonight #map #map-<clubId> #club-<clubId> #favs #profile
 import { CLUBS, PROMOTERS, GENRES, LINEUPS_CHECKED } from './data.js';
 import { recommend, matchReasons, isOptionalEmailValid, backLinkFor,
-  berlinToday, upcomingEvents, nextEvent, dayLabel, actsOf, b2bParts, spotifySearchUrl } from './logic.js';
+  berlinToday, upcomingEvents, nextEvent, dayLabel, actsOf, b2bParts, spotifySearchUrl,
+  planB, walkMinutes } from './logic.js';
 import { store } from './store.js';
 
 const view = document.getElementById('view');
@@ -321,7 +322,35 @@ function renderTonight() {
 }
 
 /* ---------- Club detail ---------- */
-function doorBlock(club) {
+function altPick(label, pick, today) {
+  if (!pick) return '';
+  const { club, km, event } = pick;
+  const len = km < 1 ? `${Math.max(50, Math.round(km * 20) * 50)} m` : `${km.toFixed(1).replace('.', ',')} km`;
+  const dist = km < 3 ? `${len} · ~${walkMinutes(km)} min walk` : len;
+  const acts = actsOf(event);
+  return `
+    <div class="alt">
+      <span class="eyebrow">${label}</span>
+      <p><a href="#club-${club.id}"><b>${esc(club.name)}</b></a> <span class="muted mono">${dist}</span></p>
+      <p class="muted">${esc(event.title)} · ${esc(startLabel(event))} · Door ${doorMeter(club.door)}</p>
+      ${acts.length ? `<p class="djs">${acts.slice(0, 3).map(esc).join(' · ')}${acts.length > 3 ? ' …' : ''}</p>` : ''}
+    </div>`;
+}
+
+function planBBlock(club, today) {
+  const { closest, best, easierDoor } = planB(club, CLUBS, getPrefs(), today);
+  const body = closest
+    ? `<p class="muted" style="font-size:.85rem">${easierDoor ? `Clubs open tonight with an easier door than ${esc(club.name)}.` : `No easier door is open tonight, so these have the same door level.`}</p>
+       ${altPick('Closest', closest, today)}${altPick('Best match for you', best, today)}`
+    : '<p class="muted">No other club has a line-up tonight.</p>';
+  return `
+    <details class="planb">
+      <summary>Didn't get in? See alternatives</summary>
+      ${body}
+    </details>`;
+}
+
+function doorBlock(club, today) {
   return `
   <section class="card door-big">
     <span class="eyebrow">Door strictness</span>
@@ -332,6 +361,7 @@ function doorBlock(club) {
       <p><b>Live queue and door reports</b></p>
       <p class="muted">Soon people in line will share how long the queue is and whether they got in, so you know before you go.</p>
     </div>
+    ${planBBlock(club, today)}
   </section>`;
 }
 
@@ -367,7 +397,7 @@ function renderClub(id) {
       <a class="btn ghost" href="#map-${club.id}">Show on map</a>
     </div>
 
-    ${doorBlock(club)}
+    ${doorBlock(club, today)}
 
     <section class="card">
       <span class="eyebrow">Line-up this week</span>
