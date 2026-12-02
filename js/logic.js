@@ -153,27 +153,60 @@ export function walkMinutes(km) {
   return Math.max(1, Math.round((km * 1.3 / 5) * 60));
 }
 
+export const EVENT_KINDS = ['club', 'concert', 'karaoke', 'quiz', 'stage'];
+
+/** The club's next club night (DJ or dance night) from `today` on, or null. */
+export function nextClubNight(club, today) {
+  return upcomingEvents(club, today).find(e => e.kind === 'club') || null;
+}
+
+/** Shared genres over all genres of both clubs, 0..1. */
+export function genreOverlap(a, b) {
+  const all = new Set([...a.genres, ...b.genres]);
+  return all.size ? a.genres.filter(g => b.genres.includes(g)).length / all.size : 0;
+}
+
+// Minutes after noon, so 23:59 > 22:00 and 01:00 is late, not early. Unknown start: 22:00.
+const nightMinutes = t => {
+  if (!t) return 600;
+  const [h, m] = t.split(':').map(Number);
+  return ((h + 12) % 24) * 60 + m;
+};
+
 /**
- * Alternatives after being turned away at `rejected`: clubs with an event `today`
- * and an easier door (same level only if nothing easier is open).
- * closest = nearest of those; best = highest match score within `maxKm`, a different
- * club from closest when possible. Each pick is { club, km, event }. Nulls when none.
+ * Alternatives after being turned away at `rejected` on `night` (one of its events).
+ * Looks at club nights (kind 'club') on the same date at the `nearest` closest clubs with
+ * an easier door (same door level only if none is easier).
+ * Vibe = 60% shared genres with the rejected club, 25% start time (an afternoon party
+ * that began hours before you were turned away scores low), 15% the user's answers.
+ * closest = nearest club night; best = highest vibe with at least one shared genre
+ * (can be the same pick as closest). Picks are { club, km, event, vibe, sharedGenres }.
  */
-export function planB(rejected, clubs, prefs, today, maxKm = 5) {
+export function planB(rejected, night, clubs, prefs, nearest = 10) {
+  const turnedAway = nightMinutes(night.start) + 60;
   const open = clubs
-    .filter(c => c.id !== rejected.id && (c.events || []).some(e => e.date === today))
-    .map(c => ({ club: c, km: distanceKm(rejected.lat, rejected.lng, c.lat, c.lng), event: upcomingEvents(c, today)[0] }));
+    .filter(c => c.id !== rejected.id)
+    .map(c => ({ club: c, km: distanceKm(rejected.lat, rejected.lng, c.lat, c.lng),
+      events: (c.events || []).filter(e => e.date === night.date && e.kind === 'club') }))
+    .filter(x => x.events.length);
   const easier = open.filter(x => x.club.door < rejected.door);
-  const pool = easier.length ? easier : open.filter(x => x.club.door <= rejected.door);
-  if (!pool.length) return { closest: null, best: null, easierDoor: false };
-  const byKm = [...pool].sort((a, b) => a.km - b.km);
-  const closest = byKm[0];
-  const near = pool.filter(x => x.km <= maxKm);
-  const ranked = (near.length ? near : byKm)
-    .map(x => ({ ...x, score: scoreClub(prefs || {}, x.club) }))
-    .sort((a, b) => b.score - a.score || a.km - b.km);
-  const best = ranked.find(x => x.club.id !== closest.club.id) || null;
-  return { closest, best, easierDoor: easier.length > 0 };
+  const pool = (easier.length ? easier : open.filter(x => x.club.door <= rejected.door))
+    .sort((a, b) => a.km - b.km)
+    .slice(0, nearest);
+  const picks = pool.flatMap(({ club, km, events }) => {
+    const genre = genreOverlap(rejected, club);
+    const fit = scoreClub(prefs || {}, club) / 100;
+    const sharedGenres = rejected.genres.filter(g => club.genres.includes(g));
+    return events.map(event => {
+      const startedAgo = turnedAway - nightMinutes(event.start);
+      const time = startedAgo <= 180 ? 1 : Math.max(0, 1 - (startedAgo - 180) / 240);
+      return { club, km, event, sharedGenres, vibe: Math.round(100 * (0.6 * genre + 0.25 * time + 0.15 * fit)) };
+    });
+  });
+  const byVibe = (a, b) => b.vibe - a.vibe || a.km - b.km;
+  const closest = [...picks].sort((a, b) => a.km - b.km || b.vibe - a.vibe)[0] || null;
+  const best = picks.filter(p => p.sharedGenres.length).sort(byVibe)[0] || null;
+  return { date: night.date, closest, best, easierDoor: easier.length > 0 };
 }
 
 /** Message for a geolocation error. code 1 = permission denied. Returns null when a good fix already exists. */

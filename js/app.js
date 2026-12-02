@@ -3,7 +3,7 @@
 import { CLUBS, PROMOTERS, GENRES, LINEUPS_CHECKED } from './data.js';
 import { recommend, matchReasons, isOptionalEmailValid, backLinkFor,
   berlinToday, upcomingEvents, nextEvent, dayLabel, actsOf, b2bParts, spotifySearchUrl,
-  planB, walkMinutes } from './logic.js';
+  planB, nextClubNight, walkMinutes } from './logic.js';
 import { store } from './store.js';
 
 const view = document.getElementById('view');
@@ -322,9 +322,8 @@ function renderTonight() {
 }
 
 /* ---------- Club detail ---------- */
-function altPick(label, pick, today) {
-  if (!pick) return '';
-  const { club, km, event } = pick;
+function altPick(label, pick) {
+  const { club, km, event, sharedGenres } = pick;
   const len = km < 1 ? `${Math.max(50, Math.round(km * 20) * 50)} m` : `${km.toFixed(1).replace('.', ',')} km`;
   const dist = km < 3 ? `${len} · ~${walkMinutes(km)} min walk` : len;
   const acts = actsOf(event);
@@ -333,19 +332,29 @@ function altPick(label, pick, today) {
       <span class="eyebrow">${label}</span>
       <p><a href="#club-${club.id}"><b>${esc(club.name)}</b></a> <span class="muted mono">${dist}</span></p>
       <p class="muted">${esc(event.title)} · ${esc(startLabel(event))} · Door ${doorMeter(club.door)}</p>
+      <p class="muted">${sharedGenres.length ? `Same sound: ${sharedGenres.map(esc).join(', ')}` : `Different sound: ${club.genres.map(esc).join(', ')}`}</p>
       ${acts.length ? `<p class="djs">${acts.slice(0, 3).map(esc).join(' · ')}${acts.length > 3 ? ' …' : ''}</p>` : ''}
     </div>`;
 }
 
 function planBBlock(club, today) {
-  const { closest, best, easierDoor } = planB(club, CLUBS, getPrefs(), today);
-  const body = closest
-    ? `<p class="muted" style="font-size:.85rem">${easierDoor ? `Clubs open tonight with an easier door than ${esc(club.name)}.` : `No easier door is open tonight, so these have the same door level.`}</p>
-       ${altPick('Closest', closest, today)}${altPick('Best match for you', best, today)}`
-    : '<p class="muted">No other club has a line-up tonight.</p>';
+  const night = nextClubNight(club, today);
+  if (!night) return '';
+  const day = dayLabel(night.date, today);
+  const { closest, best, easierDoor } = planB(club, night, CLUBS, getPrefs());
+  const when = day === 'Tonight' ? 'tonight' : day === 'Tomorrow' ? 'tomorrow' : `on ${day}`;
+  let body;
+  if (!closest) body = `<p class="muted">No other club night with an easier door ${when}.</p>`;
+  else {
+    const intro = easierDoor ? `Club nights ${when} with an easier door than ${esc(club.name)}.` : `No easier door ${when}, so these have the same door level.`;
+    const same = best && best.club.id === closest.club.id && best.event === closest.event;
+    body = `<p class="muted" style="font-size:.85rem">${intro}</p>
+      ${same ? altPick('Closest and best match', closest) : altPick('Closest', closest) + (best ? altPick('Best match for the vibe', best) : `<p class="muted" style="font-size:.85rem">No other club night nearby with the same sound ${when}.</p>`)}`;
+  }
   return `
     <details class="planb">
-      <summary>Didn't get in? See alternatives</summary>
+      <summary>Turned away ${when}? See alternatives</summary>
+      <p class="muted" style="font-size:.85rem">${esc(club.name)} ${when}: ${esc(night.title)}</p>
       ${body}
     </details>`;
 }
